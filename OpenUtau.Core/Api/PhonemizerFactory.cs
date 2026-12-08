@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 
 namespace OpenUtau.Api {
@@ -40,5 +41,8 @@ namespace OpenUtau.Api {
             }
             return factory;
         }
+
+        /// <summary>列出当前已加载的插件音素器工厂。</summary>
+        public static PhonemizerFactory[] GetAll() => factories.Values.ToArray();
     }
 }

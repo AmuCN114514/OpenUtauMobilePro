@@ -155,6 +155,34 @@ namespace OpenUtau.Core.Util {
             public string SkipUpdate = string.Empty;
             public string AdditionalSingerPath = string.Empty; // 额外歌手路径
             public bool InstallToAdditionalSingersPath = true;
+            // 智能助手：可选的 OpenAI 兼容大模型。Key 仅保存在本机用户配置中。
+            public bool AssistantUseLlm = false;
+            public string AssistantLlmEndpoint = string.Empty;
+            public string AssistantLlmModel = string.Empty;
+            public string AssistantLlmKey = string.Empty;
+            // 留空则不发送 reasoning_effort，具体档位由模型注册表保存。
+            public string AssistantLlmReasoningEffort = string.Empty;
+            // 模型/服务商注册表；上面的扁平字段保留作为旧配置迁移来源。
+            public string AssistantModelRegistry = string.Empty;
+            public string AssistantModelChannels = string.Empty;
+            public string AssistantImportedProviderPresets = string.Empty;
+            public string AssistantSummaryModelId = string.Empty;
+            public string AssistantSubAgentModels = string.Empty;
+            public string AssistantSelectedModelId = string.Empty;
+            public bool AssistantAllowSubAgents = false;
+            public string AssistantCustomInstructions = string.Empty;
+            public bool AssistantMemoryEnabled = true;
+            public bool AssistantAllowSkillCreation = true;
+            /// <summary>保留旧 JSON 键，让已安装用户的搜索授权沿用下来。</summary>
+            [JsonProperty("AssistantBingEnabled")]
+            public bool AssistantWebSearchEnabled = true;
+            public string AssistantWebSearchMode = "api";
+            public string AssistantWebSearchProvider = "keenable";
+            public string AssistantWebSearchCustomUrl = string.Empty;
+            public string AssistantWebSearchCustomProtocol = "brave";
+            public string AssistantWebSearchEndpoint = "cn";
+            public string AssistantWebSearchKeySlots = string.Empty;
+            public bool AssistantFetchEnabled = true;
             public bool LoadDeepFolderSinger = true;
             public bool PreferCommaSeparator = false;
             public bool ResamplerLogging = false;

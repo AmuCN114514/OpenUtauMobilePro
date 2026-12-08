@@ -43,6 +43,8 @@ namespace OpenUtau.Core.Ustx {
         public UPhoneme Prev { get; set; }
         public UPhoneme Next { get; set; }
         public bool Error { get; set; } = false;
+        /// <summary>置位 Error 时的具体原因，供界面和智能助手诊断。</summary>
+        public Exception? ErrorException { get; set; }
 
         public override string ToString() => $"\"{phoneme}\" pos:{position}";
 

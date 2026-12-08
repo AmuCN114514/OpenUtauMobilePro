@@ -95,6 +95,8 @@ namespace OpenUtau.Core.Ustx {
         public double Pan { set; get; }
 
         public List<UExpression> TrackExpressions { get; set; } = new List<UExpression>();
+        /// <summary>按表达式缩写覆盖的默认值，独立于 TrackExpressions 的整体描述符覆盖。</summary>
+        public Dictionary<string, float> ExpressionDefaultOverrides { get; set; } = new Dictionary<string, float>();
         [YamlIgnore] public UExpressionDescriptor VoiceColorExp { set; get; }
         public string[] VoiceColorNames { get; set; } = new string[] { "" };
 

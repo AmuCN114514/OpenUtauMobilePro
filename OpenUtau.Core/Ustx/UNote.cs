@@ -433,7 +433,11 @@ namespace OpenUtau.Core.Ustx {
         /// <summary>
         /// SineOut
         /// </summary>
-        o
+        o,
+        /// <summary>
+        /// Spline
+        /// </summary>
+        sp
     };
 
     public class PitchPoint : IComparable<PitchPoint> {

@@ -5,6 +5,7 @@ using System.Text;
 using Microsoft.ML.OnnxRuntime.Tensors;
 using Newtonsoft.Json;
 using OpenUtau.Core.Render;
+using OpenUtau.Core.Ustx;
 
 namespace OpenUtau.Core.DiffSinger {
     public static class DiffSingerUtils {
@@ -133,6 +134,13 @@ namespace OpenUtau.Core.DiffSinger {
                 return phoneme.Split("/")[0];
             }
             return "";
+        }
+
+        /// <summary>
+        /// 移动端一期：暂不做 DiffSinger 嵌入能力细分，只排除空缩写。
+        /// </summary>
+        public static bool IsExpressionAvailable(USinger? singer, string abbr) {
+            return !string.IsNullOrEmpty(abbr);
         }
     }
 }
