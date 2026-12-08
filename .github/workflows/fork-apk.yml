@@ -1,6 +1,6 @@
 name: Fork APK
 
-# fork 专用：不依赖正式 vX.Y.Z Tag 与签名密钥，推 dev 即出可安装的 debug 签名 APK。
+# fork 专用：推 dev / feat 分支或手动触发即产出可安装的 APK。
 on:
   push:
     branches:
@@ -11,38 +11,90 @@ permissions:
   contents: read
 
 jobs:
-  plugin:
-    name: Build RVC plugin
+  android:
+    name: Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@v4
         with:
-          global-json-file: global.json
+          dotnet-version: |
+            9.0.x
+            10.0.x
 
-      - name: Build plugin
-        run: dotnet build plugins/RvcVoice/RvcVoice.csproj -c Release --nologo
-
-      - name: Upload plugin dll
-        uses: actions/upload-artifact@v7
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
-          name: AmuCN.RvcVoice
-          path: plugins/RvcVoice/bin/Release/net10.0/AmuCN.RvcVoice.dll
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android workload
+        run: dotnet workload install android maui-android
+
+      - name: Create Swap Space
+        shell: bash
+        run: |
+          SWAP_FILE=/runner-swapfile
+          if [ ! -f "$SWAP_FILE" ]; then
+            sudo fallocate -l 6G "$SWAP_FILE"
+            sudo chmod 600 "$SWAP_FILE"
+            sudo mkswap "$SWAP_FILE"
+          fi
+          sudo swapon "$SWAP_FILE" 2>/dev/null || true
+          free -h
+
+      - name: Restore
+        run: dotnet restore OpenUtauMobile/OpenUtauMobile.csproj
+
+      - name: Decode Android keystore
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > signing.keystore
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "SIGNED=0" >> "$GITHUB_ENV"
+          fi
+
+      - name: Publish Android
+        shell: bash
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          EXTRA_ARGS=""
+          if [ "$SIGNED" = "1" ]; then
+            EXTRA_ARGS="-p:AndroidKeyStore=true \
+              -p:AndroidSigningKeyStore=${{ github.workspace }}/signing.keystore \
+              -p:AndroidSigningStorePass=$KEYSTORE_PASSWORD \
+              -p:AndroidSigningKeyAlias=$KEY_ALIAS \
+              -p:AndroidSigningKeyPass=$KEY_PASSWORD"
+          fi
+          dotnet publish OpenUtauMobile/OpenUtauMobile.csproj \
+            -f net9.0-android \
+            -c Release \
+            -p:ApplicationVersion=${{ github.run_number }} \
+            -p:AndroidPackageFormats=apk \
+            -p:AndroidSupportedAbis=arm64-v8a \
+            $EXTRA_ARGS
+
+      - name: Collect APK
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          find OpenUtauMobile/bin/Release/net9.0-android -name "*.apk" -exec cp {} artifacts/ \;
+          ls -la artifacts/
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenUtauMobile-android
+          path: artifacts/*.apk
           if-no-files-found: error
-          compression-level: 9
-
-  android:
-    name: Android ARM64 APK (debug signed)
-    uses: ./.github/workflows/build-android.yml
-    with:
-      version: 0.0.1
-      build_number: ${{ github.run_number }}
-      source_sha: ${{ github.sha }}
-      action_run_id: ${{ github.run_id }}
-      arch: arm64
-      rid: android-arm64
-      version_lyrics: ''
-      release_signing: false
+          compression-level: 0
