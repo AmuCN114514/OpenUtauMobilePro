@@ -76,6 +76,11 @@ public partial class HomePage : ContentPage
         Navigation.PushModalAsync(new SingerManagePage()); // 跳转到歌手管理页面
     }
 
+    private void ButtonOpenAssistant_Clicked(object sender, EventArgs e)
+    {
+        Navigation.PushModalAsync(new AssistantPage()); // 打开智能助手
+    }
+
     private void ButtonOpenOptions_Clicked(object sender, EventArgs e)
     {
         Navigation.PushModalAsync(new OptionsPage()); // 跳转到选项页面

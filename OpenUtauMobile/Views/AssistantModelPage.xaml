@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="OpenUtauMobile.Views.AssistantModelPage"
+             Title="模型设置">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <Label Text="配置一个 OpenAI 兼容模型" FontSize="Large" />
+            <Label FontSize="12" TextColor="#9BA1AC"
+                   Text="地址形如 https://api.example.com/v1，不要带查询参数。Key 保存在本机应用私有目录，不会写进工程文件。" />
+
+            <Label Text="名称（可空）" FontSize="12" />
+            <Entry x:Name="EntryName" Placeholder="例如 DeepSeek" />
+
+            <Label Text="Base URL" FontSize="12" />
+            <Entry x:Name="EntryEndpoint" Placeholder="https://api.deepseek.com/v1" Keyboard="Url" />
+
+            <Label Text="模型 ID" FontSize="12" />
+            <Entry x:Name="EntryModel" Placeholder="deepseek-chat" />
+
+            <Label Text="API Key" FontSize="12" />
+            <Entry x:Name="EntryKey" Placeholder="sk-..." IsPassword="True" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,10,0,0">
+                <Button Text="保存" Clicked="Save_Clicked" />
+                <Button Grid.Column="1" Text="取消" Clicked="Cancel_Clicked" />
+            </Grid>
+
+            <Label x:Name="LabelHint" FontSize="12" TextColor="#9BA1AC" LineBreakMode="WordWrap" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

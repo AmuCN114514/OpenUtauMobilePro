@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="OpenUtauMobile.Views.AssistantPage"
+             xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+             x:DataType="vm:AssistantViewModel"
+             Title="智能助手">
+
+    <ContentPage.BindingContext>
+        <vm:AssistantViewModel />
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto" Padding="10,6" RowSpacing="6">
+
+        <!-- 顶栏 -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+            <Label Text="智能助手" FontSize="Large" VerticalTextAlignment="Center" />
+            <Button Grid.Column="1" Text="{Binding ModelName}" FontSize="12" Padding="10,4"
+                    Clicked="Model_Clicked" />
+            <Button Grid.Column="2" Text="新会话" FontSize="12" Padding="10,4"
+                    Clicked="New_Clicked" />
+        </Grid>
+
+        <!-- 消息列表 -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Messages}"
+                        x:Name="MessagesView" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:AssistantMessageItem">
+                    <Border Padding="10,7" Margin="0,3" MaximumWidthRequest="560"
+                            HorizontalOptions="{Binding Align}"
+                            BackgroundColor="{Binding BubbleColor}"
+                            StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <Label Text="{Binding Text}" LineBreakMode="WordWrap" FontSize="14" TextColor="#EDEEF0" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- 状态行 -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+            <Label Text="{Binding Status}" FontSize="11" TextColor="#9BA1AC"
+                   LineBreakMode="TailTruncation" VerticalTextAlignment="Center" />
+            <Button Grid.Column="1" Text="停止" FontSize="11" Padding="10,2"
+                    IsVisible="{Binding IsBusy}" Clicked="Cancel_Clicked" />
+        </Grid>
+
+        <!-- 输入区 -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <Entry Text="{Binding Input}" Placeholder="用自然语言描述要改的地方…"
+                   ReturnType="Send" Completed="Send_Completed" />
+            <Button Grid.Column="1" Text="发送" Clicked="Send_Clicked" />
+        </Grid>
+    </Grid>
+</ContentPage>
