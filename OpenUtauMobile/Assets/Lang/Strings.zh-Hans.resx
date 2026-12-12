@@ -1740,6 +1740,15 @@
   <data name="Settings.Render.PerformanceMonitor.Desc" xml:space="preserve">
     <value>在右上角显示实时的资源使用情况</value>
   </data>
+  <data name="Settings.Render.Danger.Title" xml:space="preserve">
+    <value>危险操作</value>
+  </data>
+  <data name="Settings.Render.Danger.DisableDiffSingerValidation" xml:space="preserve">
+    <value>关闭 DiffSinger 校验</value>
+  </data>
+  <data name="Settings.Render.Danger.DisableDiffSingerValidation.Desc" xml:space="preserve">
+    <value>仅适用于 num_mel_bins 异常的声库</value>
+  </data>
   <data name="PerformanceMonitor.AppMemory" xml:space="preserve"><value>应用内存</value></data>
   <data name="PerformanceMonitor.ManagedHeap" xml:space="preserve"><value>托管堆</value></data>
   <data name="PerformanceMonitor.SystemMemory" xml:space="preserve"><value>系统内存</value></data>

@@ -493,6 +493,12 @@ namespace OpenUtau.Core.Util {
             /// </summary>
             public bool PerformanceMonitorEnabled = false;
 
+            /// <summary>
+            /// 是否关闭 DiffSinger 声码器与声学模型的 mel 维度上限校验。
+            /// 危险操作，仅用于 num_mel_bins 异常的声库。
+            /// </summary>
+            public bool DisableDiffSingerValidation = false;
+
             /// <summary>放大镜实际采样倍率；保存连续值，不保存界面档位索引。</summary>
             public double MagnifierMagnificationFactor = 1.0;
 
