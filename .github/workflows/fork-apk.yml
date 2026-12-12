@@ -1,0 +1,26 @@
+name: 产出 APK（本分支）
+
+# 本分支专用：推送到本分支即产出 debug 签名、可直接安装的 Android ARM64 APK。
+on:
+  push:
+    branches:
+      - nodiffverify
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android ARM64 APK
+    uses: ./.github/workflows/build-android.yml
+    with:
+      version: 0.0.0
+      build_number: 1
+      source_sha: ${{ github.sha }}
+      action_run_id: ${{ github.run_id }}
+      arch: arm64
+      rid: android-arm64
+      version_lyrics: ''
+      release_signing: false
+    secrets: inherit

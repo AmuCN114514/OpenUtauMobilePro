@@ -2,6 +2,7 @@
 using System.IO;
 using K4os.Hash.xxHash;
 using Microsoft.ML.OnnxRuntime;
+using OpenUtau.Core.Util;
 
 namespace OpenUtau.Core.DiffSinger {
     public class DsVocoder : IDisposable {
@@ -38,7 +39,9 @@ namespace OpenUtau.Core.DiffSinger {
                     true,
                     new string[] { Path.GetFileName(location), "https://github.com/xunmengshe/OpenUtau/wiki/Vocoders" });
             }
-            if (config.num_mel_bins < 1 || config.num_mel_bins > DsVocoderConfig.MaxMelBins) {
+            // “危险操作”开关：允许跳过 mel 维度上限校验，供 num_mel_bins 异常的声库使用。
+            if (!Preferences.Default.DisableDiffSingerValidation &&
+                (config.num_mel_bins < 1 || config.num_mel_bins > DsVocoderConfig.MaxMelBins)) {
                 throw new MessageCustomizableException(
                     $"Invalid num_mel_bins in \"{Path.Combine(location, "vocoder.yaml")}\"",
                     $"<translate:errors.diffsinger.downloadvocoder>",

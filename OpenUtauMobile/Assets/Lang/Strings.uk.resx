@@ -1660,6 +1660,15 @@
   <data name="Settings.Render.PerformanceMonitor.Desc" xml:space="preserve">
     <value>Відображати використання ресурсів у режимі реального часу у верхньому правому куті.</value>
   </data>
+  <data name="Settings.Render.Danger.Title" xml:space="preserve">
+    <value>Небезпечні операції</value>
+  </data>
+  <data name="Settings.Render.Danger.DisableDiffSingerValidation" xml:space="preserve">
+    <value>Вимкнути перевірку DiffSinger</value>
+  </data>
+  <data name="Settings.Render.Danger.DisableDiffSingerValidation.Desc" xml:space="preserve">
+    <value>Лише для голосових банків з аномальним num_mel_bins</value>
+  </data>
   <data name="PerformanceMonitor.AppMemory" xml:space="preserve">
     <value>Пам’ять застосунку</value>
   </data>

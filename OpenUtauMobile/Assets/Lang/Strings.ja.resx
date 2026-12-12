@@ -1736,6 +1736,15 @@
   </data>
   <data name="Settings.Render.PerformanceMonitor" xml:space="preserve"><value>パフォーマンスモニター</value></data>
   <data name="Settings.Render.PerformanceMonitor.Desc" xml:space="preserve"><value>右上の隅にリアルタイムのリソース使用量を表示します。</value></data>
+  <data name="Settings.Render.Danger.Title" xml:space="preserve">
+    <value>危険な操作</value>
+  </data>
+  <data name="Settings.Render.Danger.DisableDiffSingerValidation" xml:space="preserve">
+    <value>DiffSinger の検証を無効にする</value>
+  </data>
+  <data name="Settings.Render.Danger.DisableDiffSingerValidation.Desc" xml:space="preserve">
+    <value>num_mel_bins が異常な音源にのみ適用</value>
+  </data>
   <data name="PerformanceMonitor.AppMemory" xml:space="preserve"><value>アプリメモリ</value></data>
   <data name="PerformanceMonitor.ManagedHeap" xml:space="preserve"><value>マネージドヒープ</value></data>
   <data name="PerformanceMonitor.SystemMemory" xml:space="preserve"><value>システムメモリ</value></data>

@@ -1740,6 +1740,15 @@
   <data name="Settings.Render.PerformanceMonitor.Desc" xml:space="preserve">
     <value>Display real-time resource usage in the top-right corner.</value>
   </data>
+  <data name="Settings.Render.Danger.Title" xml:space="preserve">
+    <value>Dangerous operations</value>
+  </data>
+  <data name="Settings.Render.Danger.DisableDiffSingerValidation" xml:space="preserve">
+    <value>Disable DiffSinger validation</value>
+  </data>
+  <data name="Settings.Render.Danger.DisableDiffSingerValidation.Desc" xml:space="preserve">
+    <value>Only for voicebanks with abnormal num_mel_bins</value>
+  </data>
   <data name="PerformanceMonitor.AppMemory" xml:space="preserve"><value>App RAM</value></data>
   <data name="PerformanceMonitor.ManagedHeap" xml:space="preserve"><value>Managed heap</value></data>
   <data name="PerformanceMonitor.SystemMemory" xml:space="preserve"><value>Memory</value></data>

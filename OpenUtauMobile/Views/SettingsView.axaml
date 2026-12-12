@@ -1309,6 +1309,29 @@
                                     </StackPanel>
                                 </Border>
 
+                                <!-- 危险操作：跳过 DiffSinger 声码器 mel 维度校验，仅供 num_mel_bins 异常的声库使用 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <TextBlock Classes="SettingItemTitle"
+                                                   Text="{DynamicResource Settings.Render.Danger.Title}" />
+                                        <Grid ColumnDefinitions="*,Auto"
+                                              ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                            <TextBlock Text="{DynamicResource Settings.Render.Danger.DisableDiffSingerValidation}"
+                                                       VerticalAlignment="Center"
+                                                       TextWrapping="Wrap" />
+                                            <ToggleSwitch Grid.Column="1"
+                                                          IsChecked="{Binding DisableDiffSingerValidation, Mode=TwoWay}"
+                                                          OffContent=""
+                                                          OnContent=""
+                                                          VerticalAlignment="Center" />
+                                        </Grid>
+                                        <TextBlock FontSize="12"
+                                                   Foreground="{DynamicResource Sem.Color.Error}"
+                                                   Text="{DynamicResource Settings.Render.Danger.DisableDiffSingerValidation.Desc}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+
                             </StackPanel>
                             </DataTemplate>
 
