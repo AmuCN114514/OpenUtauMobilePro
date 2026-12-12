@@ -1,0 +1,21 @@
+name: sync-upstream-dev
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+      - name: merge upstream dev
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git remote add upstream https://github.com/vocoder712/OpenUtauMobile.git
+          git fetch --no-tags upstream dev
+          git merge --no-edit -m "Merge upstream vocoder712/OpenUtauMobile dev into dev" upstream/dev
+          git push origin HEAD:dev
