@@ -1,0 +1,22 @@
+name: plusopsv APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android ARM64 APK
+    uses: ./.github/workflows/build-android.yml
+    with:
+      version: 0.0.0
+      build_number: 1
+      source_sha: ${{ github.sha }}
+      action_run_id: ${{ github.run_id }}
+      arch: arm64
+      rid: android-arm64
+      version_lyrics: ''
+      release_signing: false
+    secrets: inherit

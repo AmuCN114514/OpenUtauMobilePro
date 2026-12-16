@@ -1,0 +1,27 @@
+name: build-synthv-plugin
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'plugins/OpenSV.SynthV2/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Build plugin
+        run: dotnet build plugins/OpenSV.SynthV2/OpenSV.SynthV2.csproj -c Release -p:OpumRoot=${{ github.workspace }}
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: OpenSV.SynthV2-plugin
+          path: |
+            plugins/OpenSV.SynthV2/bin/Release/net10.0/OpenSV.SynthV2.dll
+            plugins/OpenSV.SynthV2/bin/Release/net10.0/OpenSV.SynthV2.pdb
