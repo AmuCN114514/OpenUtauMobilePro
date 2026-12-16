@@ -2,6 +2,8 @@ name: plusopsv APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [plusopsv]
 
 permissions:
   contents: read
