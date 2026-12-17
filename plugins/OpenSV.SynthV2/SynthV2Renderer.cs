@@ -147,6 +147,9 @@ public sealed class SynthV2Renderer : IRenderer
             list.AddRange(symbols);
         }
 
+        // 多语声库：按音素集合判断这句歌词的语言；引擎用 language 选对应 phoneset。
+        language = SvPhonemes.DetectLanguage(byNote.Values.SelectMany(item => item), language);
+
         // RenderPhone.noteIndex 是 phrase.notes 中的下标（不是 tick 位置）。
         // 没有音素的续音音符（"+"）把时值并到前一个音节上。
         var entries = new List<(double DurationMs, int Tone, List<string> Phones)>();

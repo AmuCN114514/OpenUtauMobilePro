@@ -17,6 +17,10 @@ public static class SvPhonemes
     private static readonly Lazy<Dictionary<string, string[]>> EnglishDict =
         new(LoadCmudict);
 
+    private static readonly Lazy<HashSet<string>> JapaneseSet = new(() => CollectValues(RomajiDict.Value));
+    private static readonly Lazy<HashSet<string>> MandarinSet = new(() => CollectValues(MandarinDict.Value));
+    private static readonly Lazy<HashSet<string>> EnglishSet = new(LoadEnglishPhones);
+
     private static readonly string[] SmallKana = { "ゃ", "ゅ", "ょ", "ぁ", "ぃ", "ぅ", "ぇ", "ぉ" };
     private static readonly string[] SmallVowel = { "a", "u", "o", "a", "i", "u", "e", "o" };
     private static readonly HashSet<string> Vowels = new() { "a", "i", "u", "e", "o" };
@@ -192,6 +196,47 @@ public static class SvPhonemes
         ['U'] = "y uw", ['V'] = "v iy", ['W'] = "d ah b l y uw", ['X'] = "eh k s",
         ['Y'] = "w ay", ['Z'] = "z iy",
     };
+
+    private static HashSet<string> CollectValues(Dictionary<string, string[]> map)
+    {
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var values in map.Values) foreach (var value in values) set.Add(value);
+        set.Add("pau"); set.Add("sil"); set.Add("br"); set.Add("cl");
+        return set;
+    }
+
+    private static HashSet<string> LoadEnglishPhones()
+    {
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var line in Lines("english-arpabet-phones.txt"))
+        {
+            var parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length > 0) set.Add(parts[0]);
+        }
+        foreach (var values in EnglishDict.Value.Values) foreach (var value in values) set.Add(value);
+        set.Add("pau"); set.Add("sil"); set.Add("br"); set.Add("cl");
+        return set;
+    }
+
+    /// <summary>根据音素集合识别这段歌词属于哪种语言（引擎按语言的 phoneset 选音素表）。</summary>
+    public static string DetectLanguage(IEnumerable<string> phones, string fallback)
+    {
+        var tokens = phones.Where(item => !string.IsNullOrWhiteSpace(item)).ToList();
+        if (tokens.Count == 0) return fallback;
+        var languages = new (string Name, HashSet<string> Set)[]
+        {
+            ("japanese", JapaneseSet.Value),
+            ("english", EnglishSet.Value),
+            ("mandarin", MandarinSet.Value),
+        };
+        var matches = languages.Where(item => tokens.All(token => item.Set.Contains(token)))
+            .Select(item => item.Name).ToList();
+        if (matches.Count == 1) return matches[0];
+        if (matches.Contains(fallback)) return fallback;
+        if (matches.Count > 1) return matches[0];
+        var best = languages.OrderByDescending(item => tokens.Count(token => item.Set.Contains(token))).First();
+        return tokens.Any(token => best.Set.Contains(token)) ? best.Name : fallback;
+    }
 
     private static Stream? OpenResource(string fileName)
     {
