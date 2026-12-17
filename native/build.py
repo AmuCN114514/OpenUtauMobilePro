@@ -218,7 +218,7 @@ def build_opensv(settings, request):
             f'-DCMAKE_TOOLCHAIN_FILE={toolchain}',
             f'-DANDROID_ABI={abi}',
             f'-DANDROID_PLATFORM=android-{api}',
-            '-DANDROID_STL=c++_shared',
+            '-DANDROID_STL=c++_static',
         ]
     elif rid.startswith('win-'):
         arch_map = {'win-x64': 'x64', 'win-arm64': 'ARM64', 'win-x86': 'Win32'}

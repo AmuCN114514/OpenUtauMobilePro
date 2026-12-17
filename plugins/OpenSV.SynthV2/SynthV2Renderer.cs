@@ -54,7 +54,7 @@ public sealed class SynthV2Renderer : IRenderer
             // 没原生库时安静返回静音，不抛异常、不打断整首歌的渲染。
             AppLog.Warn($"未加载 opensv_native: {error}");
             PluginNotifier.Warn("opensv.synthv2.native-missing",
-                "找不到 libopensv_native.so：SynthV 声库可以导入和选歌，但无法出声（宿主 APK 需要内置该原生库）。");
+                "找不到 libopensv_native.so：" + error);
             return Layout(phrase);
         }
 
@@ -74,6 +74,9 @@ public sealed class SynthV2Renderer : IRenderer
     public UExpressionDescriptor[] GetSuggestedExpressions(USinger singer, URenderSettings renderSettings)
         => Array.Empty<UExpressionDescriptor>();
 
+    private static string Shorten(string text) =>
+        text.Length <= 200 ? text : text[..200] + "…";
+
     private static RenderResult DoRender(
         RenderPhrase phrase, SynthV2Singer singer, IntPtr handle, CancellationTokenSource cancellation)
     {
@@ -85,7 +88,11 @@ public sealed class SynthV2Renderer : IRenderer
         };
 
         var durationResult = OpensvNative.Execute(handle, "duration", BuildDurationRequest(phrase, singer.DefaultLanguage));
-        if (durationResult == IntPtr.Zero) return result;
+        if (durationResult == IntPtr.Zero)
+        {
+            PluginNotifier.Warn("opensv.synthv2.duration-error", "opensv duration 调用失败");
+            return result;
+        }
 
         List<DurationPhone>? phones;
         try
@@ -113,6 +120,7 @@ public sealed class SynthV2Renderer : IRenderer
             if (json.Contains("\"error\"", StringComparison.Ordinal))
             {
                 AppLog.Warn($"opensv render 失败: {json}");
+                PluginNotifier.Warn("opensv.synthv2.render-error", "opensv render 失败: " + Shorten(json));
                 return result;
             }
             samples = OpensvNative.ResultSamples(audioResult);
@@ -299,6 +307,7 @@ public sealed class SynthV2Renderer : IRenderer
             if (handle == IntPtr.Zero)
             {
                 AppLog.Warn($"opensv_create 失败: {error}");
+                PluginNotifier.Warn("opensv.synthv2.create-error", "opensv_create 失败: " + error);
                 return IntPtr.Zero;
             }
             singer.NativeHandle = handle;
