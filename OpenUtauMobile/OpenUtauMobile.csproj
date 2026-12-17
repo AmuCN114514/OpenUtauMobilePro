@@ -46,6 +46,7 @@
         <ProjectReference Include="..\OpenUtau.Core\OpenUtau.Core.csproj"/>
         <ProjectReference Include="..\OpenUtau.Plugin.Builtin\OpenUtau.Plugin.Builtin.csproj"/>
         <ProjectReference Include="..\OpenUtauMobile.Plugin.Renderers\OpenUtauMobile.Plugin.Renderers.csproj" />
+        <ProjectReference Include="..\plugins\OpenSV.SynthV2\OpenSV.SynthV2.csproj" />
         <ProjectReference Include="..\OpenUtauMobile.Plugin.Abstractions\OpenUtauMobile.Plugin.Abstractions.csproj" />
     </ItemGroup>
 </Project>

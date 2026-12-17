@@ -11,7 +11,7 @@
     <Product>AmuCN SynthV 2</Product>
     <Copyright>Copyright (c) AmuCN</Copyright>
     <!-- 宿主自带的程序集；OpumRoot 指向 OpenUtauMobile 仓库根 -->
-    <OpumRoot Condition="'$(OpumRoot)' == ''">$(MSBuildThisFileDirectory)..\..\OpenUtauMobile</OpumRoot>
+    <OpumRoot Condition="'$(OpumRoot)' == ''">$(MSBuildThisFileDirectory)..\..</OpumRoot>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" ExcludeAssets="runtime" />

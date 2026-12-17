@@ -202,6 +202,7 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
     private static void EnsureBuiltinLoaded()
     {
         Assembly.Load("OpenUtauMobile.Plugin.Renderers");
+        Assembly.Load("OpenSV.SynthV2");
 
         if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
         {
