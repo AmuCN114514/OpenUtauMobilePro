@@ -244,7 +244,7 @@ def build_opensv(settings, request):
 
     env = dict(os.environ)
     subprocess.run(configure_cmd, cwd=build_dir, env=env, check=True)
-    subprocess.run([cmake, '--build', str(build_dir), '--config', 'Release', '--parallel'], env=env, check=True)
+    subprocess.run([cmake, '--build', str(build_dir), '--config', 'Release', '--parallel', '2'], env=env, check=True)
 
     # Locate the built library — CMake puts it in different places per platform.
     candidates = list(build_dir.rglob(filename))
@@ -264,8 +264,8 @@ def build(settings, request, run_tests, update_lock):
     rid = settings['RuntimeIdentifier']
 
     if library == 'opensv':
-        with build_lock(ROOT / 'artifacts/native-locks/opensv' / (rid + '.lock')):
-            build_opensv(settings, request)
+        # main() 已经持有同一个 build_lock，这里再锁会永久等待。
+        build_opensv(settings, request)
         return
 
     build_root = ROOT / 'artifacts' / {'worldline': 'worldline-build', 'game': 'game-bazel-build'}[library]

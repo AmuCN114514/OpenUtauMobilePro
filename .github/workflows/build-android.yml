@@ -110,6 +110,22 @@ jobs:
           sudo mkswap "$SWAP_FILE"
           sudo swapon "$SWAP_FILE"
 
+      - name: 安装 ccache
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ccache
+          ccache --max-size=2G
+          echo "CCACHE_DIR=$HOME/.ccache" >> "$GITHUB_ENV"
+
+      - name: 缓存 ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-opensv-${{ inputs.rid }}-${{ hashFiles('vendor/opensv-plus/src/**', 'vendor/opensv-plus/include/**', 'vendor/opensv-plus/CMakeLists.txt', 'vendor/opensv-plus/third_party/JUCE/**') }}
+          restore-keys: |
+            ccache-opensv-${{ inputs.rid }}-
+
       - name: 收集构建元数据
         shell: bash
         run: |
