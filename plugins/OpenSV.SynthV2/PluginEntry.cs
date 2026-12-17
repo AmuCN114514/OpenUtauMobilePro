@@ -34,6 +34,7 @@ public sealed class PluginEntry : ISingerPlugin
             }
         }
         PhonemizerFactory.BuildList();
+        AppLog.Info("插件已注册：音素器 SV JA/SV ZH/SV EN、歌手类型、渲染器 " + RendererId);
 
         registrar.RegisterSingerType(new SingerTypeDescriptor(
             Id: SingerTypeId,
