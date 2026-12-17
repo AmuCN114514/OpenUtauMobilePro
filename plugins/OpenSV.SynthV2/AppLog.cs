@@ -1,14 +1,25 @@
+using Serilog;
+using Serilog.Events;
+
 namespace OpenSV.SynthV2;
 
-/// <summary>只写进程内日志，避免插件依赖宿主日志库。</summary>
+/// <summary>同时写到宿主 Serilog（App 日志文件）和 stderr，方便定位问题。</summary>
 internal static class AppLog
 {
-    public static void Info(string message) => Write("INFO", message);
+    public static void Info(string message) => Write(LogEventLevel.Information, message);
 
-    public static void Warn(string message) => Write("WARN", message);
+    public static void Warn(string message) => Write(LogEventLevel.Warning, message);
 
-    private static void Write(string level, string message)
+    private static void Write(LogEventLevel level, string message)
     {
+        try
+        {
+            Log.Write(level, "[OpenSV.SynthV2] {Message}", message);
+        }
+        catch
+        {
+            // 宿主日志不可用时退回 stderr
+        }
         try
         {
             Console.Error.WriteLine($"[OpenSV.SynthV2] {level} {message}");

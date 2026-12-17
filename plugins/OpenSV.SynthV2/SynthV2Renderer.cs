@@ -36,6 +36,7 @@ public sealed class SynthV2Renderer : IRenderer
         {
             return Layout(phrase);
         }
+        AppLog.Info($"Render: singer={singer.Id} pos={phrase.position} notes={phrase.notes.Length} phones={phrase.phones.Length}");
 
         singer.EnsureLoaded();
         if (!singer.Loaded || singer.Manifest is null)
@@ -62,7 +63,16 @@ public sealed class SynthV2Renderer : IRenderer
         var handle = GetOrCreateHandle(singer);
         if (handle == IntPtr.Zero) return Layout(phrase);
 
-        return await Task.Run(() => DoRender(phrase, singer, handle, cancellation), cancellation.Token);
+        try
+        {
+            return await Task.Run(() => DoRender(phrase, singer, handle, cancellation), cancellation.Token);
+        }
+        catch (Exception e)
+        {
+            AppLog.Warn("DoRender exception: " + e);
+            PluginNotifier.Warn("opensv.synthv2.render-exception", "渲染异常: " + e.Message);
+            return Layout(phrase);
+        }
     }
 
     public RenderPitchResult LoadRenderedPitch(RenderPhrase phrase) => new()
@@ -87,9 +97,12 @@ public sealed class SynthV2Renderer : IRenderer
             estimatedLengthMs = phrase.durationMs + phrase.leadingMs,
         };
 
-        var durationResult = OpensvNative.Execute(handle, "duration", BuildDurationRequest(phrase, singer.DefaultLanguage));
+        var request = BuildDurationRequest(phrase, singer.DefaultLanguage);
+        AppLog.Info("duration request: " + (request.Length > 400 ? request[..400] : request));
+        var durationResult = OpensvNative.Execute(handle, "duration", request);
         if (durationResult == IntPtr.Zero)
         {
+            AppLog.Warn("duration 返回 null");
             PluginNotifier.Warn("opensv.synthv2.duration-error", "opensv duration 调用失败");
             return result;
         }
@@ -103,11 +116,17 @@ public sealed class SynthV2Renderer : IRenderer
         {
             OpensvNative.ResultFree(durationResult);
         }
-        if (phones is null || phones.Count == 0) return result;
+        if (phones is null || phones.Count == 0)
+        {
+            AppLog.Warn("duration 解析失败或无音素");
+            PluginNotifier.Warn("opensv.synthv2.duration-error", "opensv duration 解析失败");
+            return result;
+        }
 
         cancellation.Token.ThrowIfCancellationRequested();
 
         int totalFrames = phones.Sum(p => p.Frames);
+        AppLog.Info($"duration ok: phones={phones.Count} frames={totalFrames}");
         var pitch = ResamplePitch(phrase, totalFrames);
         var audioResult = OpensvNative.Execute(handle, "render", BuildRenderRequest(phones, pitch));
         if (audioResult == IntPtr.Zero) return result;
@@ -131,7 +150,12 @@ public sealed class SynthV2Renderer : IRenderer
             OpensvNative.ResultFree(audioResult);
         }
 
-        if (samples.Length == 0) return result;
+        if (samples.Length == 0)
+        {
+            AppLog.Warn("render 返回空音频");
+            return result;
+        }
+        AppLog.Info($"render ok: samples={samples.Length} rate={rate}");
         result.samples = Math.Abs(rate - OutputSampleRate) > 1.0
             ? ResampleLinear(samples, (int)rate, OutputSampleRate)
             : samples;
@@ -303,6 +327,7 @@ public sealed class SynthV2Renderer : IRenderer
         {
             if (singer.NativeHandle != IntPtr.Zero) return singer.NativeHandle;
 
+            AppLog.Info($"opensv_create: voice={singer.NativeVoicePath} models={singer.ModelsDir}");
             var handle = OpensvNative.Create(singer.NativeVoicePath, singer.ModelsDir, out var error);
             if (handle == IntPtr.Zero)
             {
