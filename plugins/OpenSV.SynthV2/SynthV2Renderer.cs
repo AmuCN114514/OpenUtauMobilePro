@@ -137,7 +137,7 @@ public sealed class SynthV2Renderer : IRenderer
         var byNote = new Dictionary<int, List<string>>();
         foreach (var phone in phrase.phones)
         {
-            var symbols = ToSynthVPhone(phone.phoneme);
+            var symbols = ToSynthVPhone(phone.phoneme, language);
             if (symbols.Count == 0) continue;
             if (!byNote.TryGetValue(phone.noteIndex, out var list))
             {
@@ -152,13 +152,16 @@ public sealed class SynthV2Renderer : IRenderer
 
         // RenderPhone.noteIndex 是 phrase.notes 中的下标（不是 tick 位置）。
         // 没有音素的续音音符（"+"）把时值并到前一个音节上。
-        var entries = new List<(double DurationMs, int Tone, List<string> Phones)>();
+        var entries = new List<(double DurationMs, int Tone, List<string> Phones, string Language)>();
         for (int i = 0; i < phrase.notes.Length; i++)
         {
             var note = phrase.notes[i];
             if (byNote.TryGetValue(i, out var phones) && phones.Count > 0)
             {
-                entries.Add((note.durationMs, note.tone, phones));
+                var noteLanguage = SvPhonemes.TryParseTag(note.lyric, out var tagged, out _)
+                    ? tagged
+                    : SvPhonemes.DetectLanguage(phones, language);
+                entries.Add((note.durationMs, note.tone, phones, noteLanguage));
             }
             else if (entries.Count > 0 && (note.lyric ?? string.Empty).StartsWith("+"))
             {
@@ -174,7 +177,7 @@ public sealed class SynthV2Renderer : IRenderer
             var symbols = new JArray(entry.Phones.Select(p => (JToken)p));
             notes.Add(new JObject
             {
-                ["language"] = language,
+                ["language"] = entry.Language,
                 ["duration"] = Math.Max(0.01, entry.DurationMs / 1000.0),
                 ["tone"] = entry.Tone,
                 ["phones"] = symbols,
@@ -185,9 +188,11 @@ public sealed class SynthV2Renderer : IRenderer
     }
 
     /// <summary>音素器已经给出 SV 音素；假名（默认音素器）在这里兜底转换。</summary>
-    private static IReadOnlyList<string> ToSynthVPhone(string phoneme)
+    private static IReadOnlyList<string> ToSynthVPhone(string phoneme, string language)
     {
         if (string.IsNullOrWhiteSpace(phoneme) || phoneme == "+") return Array.Empty<string>();
+        if (SvPhonemes.TryParseTag(phoneme, out var tagged, out var body))
+            return SvPhonemes.ConvertByLanguage(body, tagged);
         if (!SvPhonemes.IsAscii(phoneme)) return SvPhonemes.Japanese(phoneme);
         return new[] { phoneme };
     }

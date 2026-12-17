@@ -31,6 +31,52 @@ public static class SvPhonemes
         return true;
     }
 
+    /// <summary>解析 "ja/a"、"zh/hai"、"en/hello" 这类语言标签；返回引擎用的语言名。</summary>
+    public static bool TryParseTag(string text, out string language, out string body)
+    {
+        language = string.Empty;
+        body = text ?? string.Empty;
+        if (string.IsNullOrEmpty(text)) return false;
+        var slash = text.IndexOf('/');
+        if (slash <= 0 || slash == text.Length - 1) return false;
+        var tag = text[..slash].Trim().ToLowerInvariant();
+        var rest = text[(slash + 1)..].Trim();
+        if (rest.Length == 0) return false;
+        var mapped = tag switch
+        {
+            "ja" or "jp" or "japanese" or "jpn" => "japanese",
+            "zh" or "cn" or "chinese" or "mandarin" or "zho" => "mandarin",
+            "en" or "eng" or "english" => "english",
+            "yue" or "cantonese" or "zh-yue" => "cantonese",
+            _ => null,
+        };
+        if (mapped is null) return false;
+        language = mapped;
+        body = rest;
+        return true;
+    }
+
+    /// <summary>按语言转换歌词；支持 "ja/a" 这样的语言标签。</summary>
+    public static IReadOnlyList<string> Convert(string text, string defaultLanguage)
+    {
+        if (TryParseTag(text, out var language, out var body))
+        {
+            return ConvertByLanguage(body, language);
+        }
+        return ConvertByLanguage(text, defaultLanguage);
+    }
+
+    public static IReadOnlyList<string> ConvertByLanguage(string text, string language)
+    {
+        return language switch
+        {
+            "japanese" => Japanese(text),
+            "mandarin" => Chinese(text),
+            "english" => English(text),
+            _ => new[] { "pau" },
+        };
+    }
+
     /// <summary>日文歌词（假名/罗马音）→ SynthV 音素序列。</summary>
     public static IReadOnlyList<string> Japanese(string text)
     {
@@ -306,7 +352,9 @@ public abstract class SvPhonemizerBase : Phonemizer
 {
     public override void SetSinger(USinger singer) { }
 
-    protected abstract IReadOnlyList<string> Convert(string lyric);
+    protected abstract string DefaultLanguage { get; }
+
+    protected virtual IReadOnlyList<string> Convert(string lyric) => SvPhonemes.Convert(lyric, DefaultLanguage);
 
     public override Result Process(Note[] notes, Note? prev, Note? next, Note? prevNeighbour,
         Note? nextNeighbour, Note[] prevs)
@@ -344,17 +392,17 @@ public abstract class SvPhonemizerBase : Phonemizer
 [Phonemizer("SynthV Japanese", "SV JA", "AmuCN", language: "JA")]
 public sealed class SvJaPhonemizer : SvPhonemizerBase
 {
-    protected override IReadOnlyList<string> Convert(string lyric) => SvPhonemes.Japanese(lyric);
+    protected override string DefaultLanguage => "japanese";
 }
 
 [Phonemizer("SynthV Mandarin", "SV ZH", "AmuCN", language: "ZH")]
 public sealed class SvZhPhonemizer : SvPhonemizerBase
 {
-    protected override IReadOnlyList<string> Convert(string lyric) => SvPhonemes.Chinese(lyric);
+    protected override string DefaultLanguage => "mandarin";
 }
 
 [Phonemizer("SynthV English", "SV EN", "AmuCN", language: "EN")]
 public sealed class SvEnPhonemizer : SvPhonemizerBase
 {
-    protected override IReadOnlyList<string> Convert(string lyric) => SvPhonemes.English(lyric);
+    protected override string DefaultLanguage => "english";
 }
