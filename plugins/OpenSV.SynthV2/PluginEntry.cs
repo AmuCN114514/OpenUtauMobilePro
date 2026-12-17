@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using OpenUtau.Api;
+using OpenUtau.Core.Api;
 using OpenUtau.Core.Ustx;
 using OpenUtauMobile.Plugin.Abstractions;
 
@@ -23,6 +25,16 @@ public sealed class PluginEntry : ISingerPlugin
 
     public void Register(ISingerPluginRegistrar registrar)
     {
+        // 宿主只扫描 Plugins 目录里的 DLL；内置插件需要自己把音素器注册进工厂。
+        foreach (var type in typeof(PluginEntry).Assembly.GetExportedTypes())
+        {
+            if (!type.IsAbstract && type.IsSubclassOf(typeof(Phonemizer)))
+            {
+                PhonemizerFactory.Get(type);
+            }
+        }
+        PhonemizerFactory.BuildList();
+
         registrar.RegisterSingerType(new SingerTypeDescriptor(
             Id: SingerTypeId,
             BridgeValue: BridgeValue,

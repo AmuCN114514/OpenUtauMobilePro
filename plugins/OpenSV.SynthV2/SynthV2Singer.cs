@@ -36,8 +36,21 @@ public sealed class SynthV2Singer : USinger
     public SynthV2Voice? Manifest => manifest;
     public string DefaultLanguage => manifest?.Language ?? "japanese";
 
-    /// <summary>SynthV 声库的音素由引擎自己切分；歌词直接就是音素（a/i/u/ka…），用宿主透传音素器。</summary>
-    public override string DefaultPhonemizer => "OpenUtau.Core.DefaultPhonemizer";
+    /// <summary>按声库语言选择插件自带的 SV 音素器（SV JA / SV ZH / SV EN）。</summary>
+    public override string DefaultPhonemizer
+    {
+        get
+        {
+            var language = (manifest?.Language ?? string.Empty).Trim().ToLowerInvariant();
+            return language switch
+            {
+                "japanese" or "ja" or "jp" => typeof(SvJaPhonemizer).FullName!,
+                "mandarin" or "chinese" or "zh" or "zh-cn" => typeof(SvZhPhonemizer).FullName!,
+                "english" or "en" => typeof(SvEnPhonemizer).FullName!,
+                _ => "OpenUtau.Core.DefaultPhonemizer",
+            };
+        }
+    }
 
     /// <summary>传给 opensv_create 的声库路径：容器模式为 voice.nofs，document 模式为 voice.json。</summary>
     public string NativeVoicePath { get; private set; } = string.Empty;

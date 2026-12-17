@@ -134,32 +134,59 @@ public sealed class SynthV2Renderer : IRenderer
 
     private static string BuildDurationRequest(RenderPhrase phrase, string language)
     {
-        var byNote = new Dictionary<int, List<RenderPhone>>();
+        var byNote = new Dictionary<int, List<string>>();
         foreach (var phone in phrase.phones)
         {
+            var symbols = ToSynthVPhone(phone.phoneme);
+            if (symbols.Count == 0) continue;
             if (!byNote.TryGetValue(phone.noteIndex, out var list))
             {
-                list = new List<RenderPhone>();
+                list = new List<string>();
                 byNote[phone.noteIndex] = list;
             }
-            list.Add(phone);
+            list.AddRange(symbols);
+        }
+
+        // RenderPhone.noteIndex 是 phrase.notes 中的下标（不是 tick 位置）。
+        // 没有音素的续音音符（"+"）把时值并到前一个音节上。
+        var entries = new List<(double DurationMs, int Tone, List<string> Phones)>();
+        for (int i = 0; i < phrase.notes.Length; i++)
+        {
+            var note = phrase.notes[i];
+            if (byNote.TryGetValue(i, out var phones) && phones.Count > 0)
+            {
+                entries.Add((note.durationMs, note.tone, phones));
+            }
+            else if (entries.Count > 0 && (note.lyric ?? string.Empty).StartsWith("+"))
+            {
+                var last = entries[^1];
+                last.DurationMs += note.durationMs;
+                entries[^1] = last;
+            }
         }
 
         var notes = new JArray();
-        foreach (var note in phrase.notes)
+        foreach (var entry in entries)
         {
-            if (!byNote.TryGetValue(note.position, out var phones)) continue;
-            var symbols = new JArray(phones.Select(p => (JToken)p.phoneme));
+            var symbols = new JArray(entry.Phones.Select(p => (JToken)p));
             notes.Add(new JObject
             {
                 ["language"] = language,
-                ["duration"] = note.durationMs / 1000.0,
-                ["tone"] = note.tone,
+                ["duration"] = Math.Max(0.01, entry.DurationMs / 1000.0),
+                ["tone"] = entry.Tone,
                 ["phones"] = symbols,
             });
         }
 
         return new JObject { ["notes"] = notes }.ToString(Formatting.None);
+    }
+
+    /// <summary>音素器已经给出 SV 音素；假名（默认音素器）在这里兜底转换。</summary>
+    private static IReadOnlyList<string> ToSynthVPhone(string phoneme)
+    {
+        if (string.IsNullOrWhiteSpace(phoneme) || phoneme == "+") return Array.Empty<string>();
+        if (!SvPhonemes.IsAscii(phoneme)) return SvPhonemes.Japanese(phoneme);
+        return new[] { phoneme };
     }
 
     private static string BuildRenderRequest(List<DurationPhone> phones, float[] pitchMidi)
