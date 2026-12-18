@@ -114,14 +114,13 @@ public sealed class SynthV2Singer : USinger
 
         if (manifest?.Format == "sfpk" || (manifest is null && File.Exists(configPath) && Directory.Exists(modelsDir)))
         {
-            IsSupported = false;
+            if (manifest is null) manifest = ReadFlatManifest(configPath);
+            var flatDoc = Path.Combine(voiceDir, "opensv-voice.json");
+            if (!File.Exists(flatDoc)) flatDoc = FlatLayout.Ensure(voiceDir, manifest) ?? string.Empty;
             IsContainer = true;
-            NativeVoicePath = File.Exists(nofsPath) ? nofsPath : string.Empty;
+            IsSupported = File.Exists(flatDoc);
+            NativeVoicePath = flatDoc;
             ModelsDir = modelsDir;
-            if (manifest is null)
-            {
-                manifest = ReadFlatManifest(configPath);
-            }
             TryLoadAvatar();
             loaded = true;
             return;

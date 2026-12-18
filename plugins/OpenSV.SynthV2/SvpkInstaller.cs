@@ -221,6 +221,7 @@ internal sealed class Session : ISingerInstallSession
         };
         File.WriteAllText(Path.Combine(stageDir, "voice.json"),
             JsonConvert.SerializeObject(manifest, Formatting.Indented), Encoding.UTF8);
+        FlatLayout.Ensure(stageDir, manifest);
 
         folderName = SanitizeName(display);
         summary = "SynthV Flat: " + display;
