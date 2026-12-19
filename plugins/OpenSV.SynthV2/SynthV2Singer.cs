@@ -44,9 +44,9 @@ public sealed class SynthV2Singer : USinger
             var language = (manifest?.Language ?? string.Empty).Trim().ToLowerInvariant();
             return language switch
             {
-                "japanese" or "ja" or "jp" => typeof(SvJaPhonemizer).FullName!,
-                "mandarin" or "chinese" or "zh" or "zh-cn" => typeof(SvZhPhonemizer).FullName!,
-                "english" or "en" => typeof(SvEnPhonemizer).FullName!,
+                "japanese" or "ja" or "jp" => typeof(OpenSvJaPhonemizer).FullName!,
+                "mandarin" or "chinese" or "zh" or "zh-cn" => typeof(OpenSvZhPhonemizer).FullName!,
+                "english" or "en" => typeof(OpenSvEnPhonemizer).FullName!,
                 _ => "OpenUtau.Core.DefaultPhonemizer",
             };
         }
