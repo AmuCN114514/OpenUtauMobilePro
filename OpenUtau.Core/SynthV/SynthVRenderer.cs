@@ -9,6 +9,7 @@
 // of the singer instance; FreeMemory() on the singer tears it down.
 
 using System;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -164,23 +165,35 @@ namespace OpenUtau.Core.SynthV {
         /// Groups phrase.phones by noteIndex → one entry per note/syllable.
         /// </summary>
         private static string BuildDurationRequest(RenderPhrase phrase, string defaultLanguage) {
-            var notePhones = new Dictionary<int, List<RenderPhone>>();
+            var notePhones = new Dictionary<int, List<string>>();
             foreach (var phone in phrase.phones) {
+                if (string.IsNullOrWhiteSpace(phone.phoneme) || phone.phoneme == "+") continue;
                 if (!notePhones.TryGetValue(phone.noteIndex, out var list)) {
-                    list = new List<RenderPhone>();
+                    list = new List<string>();
                     notePhones[phone.noteIndex] = list;
                 }
-                list.Add(phone);
+                list.Add(phone.phoneme);
+            }
+
+            var entries = new List<(double DurationMs, int Tone, List<string> Phones)>();
+            for (int i = 0; i < phrase.notes.Length; i++) {
+                var note = phrase.notes[i];
+                if (notePhones.TryGetValue(i, out var phones) && phones.Count > 0) {
+                    entries.Add((note.durationMs, note.tone, phones));
+                } else if (entries.Count > 0 && (note.lyric ?? string.Empty).StartsWith("+")) {
+                    var last = entries[entries.Count - 1];
+                    last.DurationMs += note.durationMs;
+                    entries[entries.Count - 1] = last;
+                }
             }
 
             var notes = new JArray();
-            foreach (var note in phrase.notes) {
-                if (!notePhones.TryGetValue(note.position, out var phones)) continue;
-                var phonemesArr = new JArray(phones.Select(p => (JToken)p.phoneme));
+            foreach (var entry in entries) {
+                var phonemesArr = new JArray(entry.Phones.Select(p => (JToken)p));
                 notes.Add(new JObject {
                     ["language"] = defaultLanguage,
-                    ["duration"] = note.durationMs / 1000.0,
-                    ["tone"]     = note.tone,
+                    ["duration"] = Math.Max(0.01, entry.DurationMs / 1000.0),
+                    ["tone"]     = entry.Tone,
                     ["phones"]   = phonemesArr,
                 });
             }
@@ -188,9 +201,6 @@ namespace OpenUtau.Core.SynthV {
             return new JObject { ["notes"] = notes }.ToString(Formatting.None);
         }
 
-        /// <summary>
-        /// Build the "render" JSON request from duration-predicted phones and resampled pitch.
-        /// </summary>
         private static string BuildRenderRequest(List<DurationPhone> phones, float[] pitchMidi) {
             var phonesArr = new JArray(phones.Select(p => new JObject {
                 ["language"] = p.Language,
@@ -298,9 +308,21 @@ namespace OpenUtau.Core.SynthV {
 
                 var errorBytes = new byte[ErrorBufferSize];
                 fixed (byte* err = errorBytes) {
+                    string voicePath;
+                    string modelsDir = string.Empty;
+                    string document = Path.Combine(singer.VoiceDir, "opensv-voice.json");
+                    string container = Path.Combine(singer.VoiceDir, "voice.nofs");
+                    if (File.Exists(document)) {
+                        voicePath = document;
+                        modelsDir = Path.Combine(singer.VoiceDir, "models");
+                    } else if (File.Exists(container)) {
+                        voicePath = container;
+                    } else {
+                        voicePath = Path.Combine(singer.VoiceDir, "voice.json");
+                    }
                     var handle = SynthVNative.Create(
-                        singer.VoiceDir,
-                        string.Empty,  // use the path recorded in voice.json
+                        voicePath,
+                        modelsDir,
                         err,
                         ErrorBufferSize);
 

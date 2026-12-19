@@ -17,7 +17,7 @@ namespace OpenUtau.Core.SynthV {
         public override USingerType SingerType => USingerType.SynthV;
         public override string BasePath      => voiceDir;
         public override string Author        => voice?.Vendor ?? string.Empty;
-        public override string Version       => voice?.Version.ToString() ?? string.Empty;
+        public override string Version       => voice?.Version ?? string.Empty;
         public override string Location      => voiceDir;
         public override IList<string> Errors => errors;
         public override byte[] AvatarData    => avatarData;
@@ -34,6 +34,21 @@ namespace OpenUtau.Core.SynthV {
         public string DefaultLanguage => voice?.Language ?? "english";
 
         // ── private state ─────────────────────────────────────────────────────
+
+        private static readonly List<USubbank> EmptySubbanks = new();
+        public override IList<USubbank> Subbanks => EmptySubbanks;
+
+        public override string DefaultPhonemizer {
+            get {
+                string language = (voice?.Language ?? string.Empty).Trim().ToLowerInvariant();
+                return language switch {
+                    "japanese" or "ja" or "jp" => "OpenSV.SynthV2.OpenSvJaPhonemizer",
+                    "mandarin" or "chinese" or "zh" or "zh-cn" => "OpenSV.SynthV2.OpenSvZhPhonemizer",
+                    "english" or "en" => "OpenSV.SynthV2.OpenSvEnPhonemizer",
+                    _ => "OpenUtau.Core.DefaultPhonemizer",
+                };
+            }
+        }
 
         private readonly string voiceDir;
         private SynthVVoice? voice;

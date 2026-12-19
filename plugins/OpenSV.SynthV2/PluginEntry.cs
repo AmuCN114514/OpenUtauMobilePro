@@ -43,7 +43,6 @@ public sealed class PluginEntry : ISingerPlugin
             RendererIds: ImmutableArray.Create(RendererId),
             DefaultRendererId: RendererId));
 
-        registrar.RegisterProvider(new SynthV2SingerProvider());
         registrar.RegisterInstaller(new SvpkInstaller());
         registrar.RegisterInstaller(new SynthVFlatInstaller());
     }

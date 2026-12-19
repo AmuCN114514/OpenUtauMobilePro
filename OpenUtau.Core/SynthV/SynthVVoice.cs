@@ -8,7 +8,7 @@ namespace OpenUtau.Core.SynthV {
     public sealed class SynthVVoice {
         [JsonProperty("format_version")]  public int FormatVersion   { get; set; }
         [JsonProperty("name")]            public string Name         { get; set; } = "Unknown";
-        [JsonProperty("version")]         public int Version         { get; set; }
+        [JsonProperty("version")]         public string Version      { get; set; } = string.Empty;
         [JsonProperty("vendor")]          public string Vendor       { get; set; } = string.Empty;
         [JsonProperty("language")]        public string Language     { get; set; } = "english";
         [JsonProperty("phoneset")]        public string Phoneset     { get; set; } = "xsampa";
