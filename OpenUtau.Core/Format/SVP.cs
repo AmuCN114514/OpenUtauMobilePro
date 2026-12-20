@@ -5,6 +5,8 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using OpenUtau.Core.Ustx;
+using OpenUtau.Core.Api;
+using OpenUtau.Core.Render;
 
 namespace OpenUtau.Core.Format {
     public static class SVP {
@@ -356,7 +358,13 @@ namespace OpenUtau.Core.Format {
 
                 if (trackHasContent) {
                     string fallbackName = trackHasNotes ? "" : "Instrumental";
-                    track.Singer = USinger.CreateMissing(string.IsNullOrWhiteSpace(singerName) ? fallbackName : singerName);
+                    USinger? synthV = FindSynthVSinger(singerName);
+                    track.Singer = synthV ?? USinger.CreateMissing(string.IsNullOrWhiteSpace(singerName) ? fallbackName : singerName);
+                    if (synthV != null) {
+                        track.RendererSettings.renderer = Renderers.SYNTHV;
+                        PhonemizerFactory? phonemizerFactory = PhonemizerFactory.Get(synthV.DefaultPhonemizer);
+                        if (phonemizerFactory != null) track.Phonemizer = phonemizerFactory.Create();
+                    }
                     project.tracks.Add(track);
                 }
             }
@@ -367,6 +375,23 @@ namespace OpenUtau.Core.Format {
 
             project.ValidateFull();
             return project;
+        }
+
+        /// <summary>SynthV 工程导入：优先匹配已安装的 SynthV 歌手（名字可能带 AI/版本后缀）。</summary>
+        private static USinger? FindSynthVSinger(string name) {
+            var singers = SingerManager.Inst.Singers.Values
+                .Where(s => s.SingerType == USingerType.SynthV && s.Found)
+                .ToList();
+            if (singers.Count == 0) return null;
+            if (!string.IsNullOrWhiteSpace(name)) {
+                var exact = singers.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase));
+                if (exact != null) return exact;
+                var partial = singers.FirstOrDefault(s =>
+                    s.Name.Contains(name, StringComparison.OrdinalIgnoreCase) ||
+                    name.Contains(s.Name, StringComparison.OrdinalIgnoreCase));
+                if (partial != null) return partial;
+            }
+            return singers[0];
         }
 
         private static UCurve GetCurve(UProject uproject, UVoicePart upart, string abbr) {
